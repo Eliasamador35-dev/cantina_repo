@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8" />
+    <title>Relatórios — Cantina</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body class="perfil-gerente">
+
+    <nav class="navbar">
+        <span class="navbar-titulo">Cantina · Gestão</span>
+        <div class="navbar-menu">
+            <a th:href="@{/dashboard}">Dashboard</a>
+            <a th:href="@{/historico}">Histórico</a>
+            <a th:href="@{/relatorios}" class="ativo">Relatórios</a>
+            <a th:href="@{/cardapio}">Cardápio</a>
+            <a th:href="@{/estoque}">Estoque</a>
+        </div>
+        <div class="navbar-utilizador">
+            <span sec:authentication="name">utilizador</span>
+            <form th:action="@{/logout}" method="post" style="display:inline">
+                <button type="submit" class="btn-logout">Sair</button>
+            </form>
+        </div>
+    </nav>
+
+    <main class="conteudo">
+
+        <h1 class="pagina-titulo">Relatórios</h1>
+
+        <!-- Filtro de intervalo de datas -->
+        <section class="card filtro-datas">
+            <form method="get" th:action="@{/relatorios}" class="form-filtro">
+                <label for="inicio">De:</label>
+                <input type="date" id="inicio" name="inicio"
+                       th:value="${#temporals.format(dataInicio, 'yyyy-MM-dd')}" />
+
+                <label for="fim">Até:</label>
+                <input type="date" id="fim" name="fim"
+                       th:value="${#temporals.format(dataFim, 'yyyy-MM-dd')}" />
+
+                <button type="submit" class="btn btn-primario">Filtrar</button>
+            </form>
+        </section>
+
+        <!-- Resumo do total geral no intervalo -->
+        <section class="card resumo-total">
+            <p class="resumo-label">Total arrecadado no período</p>
+            <p class="resumo-valor"
+               th:text="${#numbers.formatDecimal(totalGeral, 1, 'POINT', 2, 'COMMA')} + ' Kz'">
+                0,00 Kz
+            </p>
+            <p class="resumo-periodo">
+                <span th:text="${#temporals.format(dataInicio, 'dd/MM/yyyy')}">01/01/2025</span>
+                &nbsp;→&nbsp;
+                <span th:text="${#temporals.format(dataFim, 'dd/MM/yyyy')}">31/01/2025</span>
+            </p>
+        </section>
+
+        <!-- Bloco 1 — Vendas por dia -->
+        <section class="card">
+            <h2 class="secao-titulo">Vendas por Dia</h2>
+            <table class="tabela">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th class="col-valor">Total (Kz)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${vendasPorDia.isEmpty()}">
+                        <td colspan="2" class="sem-dados">Nenhuma venda registada.</td>
+                    </tr>
+                    <tr th:each="entrada : ${vendasPorDia}">
+                        <td th:text="${#temporals.format(entrada.key, 'dd/MM/yyyy')}">01/01/2025</td>
+                        <td class="col-valor"
+                            th:text="${#numbers.formatDecimal(entrada.value, 1, 'POINT', 2, 'COMMA')}">
+                            0,00
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Bloco 2 — Vendas por cliente -->
+        <section class="card">
+            <h2 class="secao-titulo">Vendas por Cliente</h2>
+            <table class="tabela">
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th class="col-valor">Total (Kz)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${vendasPorCliente.isEmpty()}">
+                        <td colspan="2" class="sem-dados">Nenhum registo encontrado.</td>
+                    </tr>
+                    <tr th:each="entrada : ${vendasPorCliente}">
+                        <td th:text="${entrada.key}">cliente</td>
+                        <td class="col-valor"
+                            th:text="${#numbers.formatDecimal(entrada.value, 1, 'POINT', 2, 'COMMA')}">
+                            0,00
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Bloco 3 — Produtos mais vendidos -->
+        <section class="card">
+            <h2 class="secao-titulo">Produtos Mais Vendidos</h2>
+            <table class="tabela">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Produto</th>
+                        <th class="col-valor">Qtd. Vendida</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${produtosMaisVendidos.isEmpty()}">
+                        <td colspan="3" class="sem-dados">Nenhum produto vendido ainda.</td>
+                    </tr>
+                    <tr th:each="entrada, estado : ${produtosMaisVendidos}">
+                        <td th:text="${estado.count}">1</td>
+                        <td th:text="${entrada.key}">Produto</td>
+                        <td class="col-valor" th:text="${entrada.value}">0</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+
+</body>
+</html>
